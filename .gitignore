@@ -1,0 +1,12 @@
+# Python / PyInstaller
+__pycache__/
+*.pyc
+*.pyo
+build/
+dist/
+*.spec
+venv/
+.venv/
+
+# App config
+.downloads_organizer_config.json
