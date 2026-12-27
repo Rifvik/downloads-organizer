@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Downloads Organizer</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">
+          <svg viewBox="0 0 36 36" fill="none">
+            <rect width="36" height="36" rx="10" fill="url(#brandGrad)"/>
+            <path d="M8 14.5C8 13.4 8.9 12.5 10 12.5H15.2L17.4 14.7H26C27.1 14.7 28 15.6 28 16.7V25C28 26.1 27.1 27 26 27H10C8.9 27 8 26.1 8 25V14.5Z" fill="#FF9E20"/>
+            <path d="M18 10V21.5M18 21.5L14 17.5M18 21.5L22 17.5" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+            <defs>
+              <linearGradient id="brandGrad" x1="0" y1="0" x2="36" y2="36">
+                <stop stop-color="#215E61"/>
+                <stop offset="1" stop-color="#143E44"/>
+              </linearGradient>
+            </defs>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1>Downloads<br/>Organizer</h1>
+          <span class="version-pill">v2.0 · Rust</span>
+        </div>
+      </div>
+
+      <nav class="nav-list" aria-label="Main navigation">
+        <button class="nav-item active" data-view="dashboard">
+          <span class="nav-icon" data-icon="layout-grid"></span>
+          <span class="nav-label">Dashboard</span>
+          <span class="nav-badge" id="badge-pending">0</span>
+        </button>
+        <button class="nav-item" data-view="rules">
+          <span class="nav-icon" data-icon="sliders"></span>
+          <span class="nav-label">Rules &amp; Categories</span>
+          <span class="nav-badge muted" id="badge-rules">6</span>
+        </button>
+        <button class="nav-item" data-view="history">
+          <span class="nav-icon" data-icon="history"></span>
+          <span class="nav-label">History &amp; Undo</span>
+          <span class="nav-badge muted" id="badge-history">0</span>
+        </button>
+        <button class="nav-item" data-view="settings">
+          <span class="nav-icon" data-icon="settings"></span>
+          <span class="nav-label">Settings</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="watcher-card" id="sidebar-watcher-card">
+          <div class="watcher-top">
+            <span class="status-dot" id="watcher-dot"></span>
+            <span class="watcher-title">Auto-Watch</span>
+            <label class="switch small">
+              <input type="checkbox" id="sidebar-watch-toggle" />
+              <span class="slider"></span>
+            </label>
+          </div>
+          <p class="watcher-sub" id="watcher-subtext">Paused · Manual mode</p>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-area">
+      <!-- DASHBOARD VIEW -->
+      <section class="view active" id="view-dashboard">
+        <header class="view-header">
+          <div>
+            <h2>Dashboard</h2>
+            <p class="subtitle">Preview and organize your folder safely with one-click undo</p>
+          </div>
+          <div class="header-actions">
+            <button class="btn btn-ghost" id="btn-refresh" title="Rescan target folder">
+              <span class="btn-icon" data-icon="refresh"></span>
+              <span>Rescan</span>
+            </button>
+            <button class="btn btn-secondary" id="btn-undo-last" disabled title="Undo most recent organize run">
+              <span class="btn-icon" data-icon="undo"></span>
+              <span>Undo Last</span>
+            </button>
+            <button class="btn btn-primary" id="btn-organize">
+              <span class="btn-icon" data-icon="zap"></span>
+              <span id="btn-organize-label">Organize Now</span>
+            </button>
+          </div>
+        </header>
+
+        <!-- Target Folder Card -->
+        <div class="card folder-bar">
+          <div class="folder-icon-wrap" data-icon="folder"></div>
+          <div class="folder-input-group">
+            <label for="input-target-folder">Target Folder</label>
+            <div class="folder-input-row">
+              <input type="text" id="input-target-folder" placeholder="C:\Users\You\Downloads" spellcheck="false" />
+              <button class="btn btn-outline" id="btn-browse">
+                <span class="btn-icon" data-icon="folder-open"></span>
+                <span>Browse</span>
+              </button>
+              <button class="btn btn-ghost icon-only" id="btn-open-target" title="Open in Explorer">
+                <span class="btn-icon" data-icon="external-link"></span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Warning Banner (if invalid / protected directory) -->
+        <div class="alert-banner hidden" id="scan-error-banner">
+          <span class="btn-icon" data-icon="alert"></span>
+          <span id="scan-error-text"></span>
+        </div>
+
+        <!-- Progress Bar (visible during organize) -->
+        <div class="progress-wrap hidden" id="progress-wrap">
+          <div class="progress-meta">
+            <span id="progress-text">Organizing files…</span>
+            <span id="progress-count">0 / 0</span>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" id="progress-fill"></div>
+          </div>
+        </div>
+
+        <!-- Category Summary Grid -->
+        <div class="section-row">
+          <h3 class="section-title">Category Breakdown</h3>
+          <span class="meta-text" id="summary-total-meta">0 items · 0 B</span>
+        </div>
+        <div class="category-grid" id="category-grid"></div>
+
+        <!-- Dry-Run Preview Table -->
+        <div class="card preview-card">
+          <div class="preview-toolbar">
+            <div class="preview-left">
+              <label class="checkbox-wrap">
+                <input type="checkbox" id="chk-select-all" checked />
+                <span>Dry-Run Preview</span>
+              </label>
+              <span class="pill-filter hidden" id="active-filter-pill">
+                <span id="active-filter-text"></span>
+                <button id="btn-clear-filter" title="Clear category filter">&times;</button>
+              </span>
+              <button class="pill-skipped hidden" id="btn-toggle-skipped"></button>
+            </div>
+            <div class="search-box">
+              <span class="btn-icon" data-icon="search"></span>
+              <input type="text" id="input-search-preview" placeholder="Filter files…" />
+            </div>
+          </div>
+
+          <div class="skipped-drawer hidden" id="skipped-drawer"></div>
+
+          <div class="table-wrap" id="preview-table-wrap">
+            <table class="preview-table">
+              <thead>
+                <tr>
+                  <th style="width: 38px;"></th>
+                  <th>Item</th>
+                  <th style="width: 110px;">Size</th>
+                  <th style="width: 190px;">Destination</th>
+                  <th style="width: 48px;"></th>
+                </tr>
+              </thead>
+              <tbody id="preview-tbody"></tbody>
+            </table>
+          </div>
+
+          <div class="empty-state hidden" id="preview-empty">
+            <div class="empty-icon" data-icon="check-circle"></div>
+            <h4>All clean!</h4>
+            <p>No unorganized files waiting in your target folder.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- RULES & CATEGORIES VIEW -->
+      <section class="view" id="view-rules">
+        <header class="view-header">
+          <div>
+            <h2>Rules &amp; Categories</h2>
+            <p class="subtitle">Customize file extensions, categories, and exclusion filters</p>
+          </div>
+          <div class="header-actions">
+            <button class="btn btn-ghost" id="btn-reset-rules">Reset Defaults</button>
+            <button class="btn btn-primary" id="btn-add-category">
+              <span class="btn-icon" data-icon="plus"></span>
+              <span>New Category</span>
+            </button>
+          </div>
+        </header>
+
+        <div class="rules-grid" id="rules-grid"></div>
+
+        <div class="card settings-card">
+          <h3>Behavior &amp; Exclusions</h3>
+          <div class="setting-row">
+            <div>
+              <strong>Organize Subfolders</strong>
+              <p class="setting-desc">Move non-category subfolders into a dedicated <code>Folders/</code> directory (symlinks are always skipped).</p>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="rule-move-folders" />
+              <span class="slider"></span>
+            </label>
+          </div>
+          <div class="setting-row">
+            <div>
+              <strong>Skip Hidden &amp; System Files</strong>
+              <p class="setting-desc">Ignore dotfiles, Windows hidden/system files, <code>desktop.ini</code>, and <code>Thumbs.db</code>.</p>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="rule-skip-hidden" />
+              <span class="slider"></span>
+            </label>
+          </div>
+          <div class="setting-row vertical">
+            <div>
+              <strong>Ignored Extensions (Active Downloads &amp; Temp Files)</strong>
+              <p class="setting-desc">Comma-separated extensions that will never be moved.</p>
+            </div>
+            <div class="inline-save-row">
+              <input type="text" id="input-ignored-exts" placeholder=".crdownload, .part, .tmp" />
+              <button class="btn btn-outline" id="btn-save-ignored">Save</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- HISTORY & UNDO VIEW -->
+      <section class="view" id="view-history">
+        <header class="view-header">
+          <div>
+            <h2>History &amp; Undo</h2>
+            <p class="subtitle">Inspect past runs and restore moved files to their original location</p>
+          </div>
+          <div class="header-actions">
+            <button class="btn btn-ghost" id="btn-clear-history">
+              <span class="btn-icon" data-icon="trash"></span>
+              <span>Clear History</span>
+            </button>
+          </div>
+        </header>
+
+        <div class="history-list" id="history-list"></div>
+        <div class="empty-state hidden" id="history-empty">
+          <div class="empty-icon" data-icon="history"></div>
+          <h4>No history yet</h4>
+          <p>Run an organization session and it will appear here with full one-click undo.</p>
+        </div>
+      </section>
+
+      <!-- SETTINGS VIEW -->
+      <section class="view" id="view-settings">
+        <header class="view-header">
+          <div>
+            <h2>Settings</h2>
+            <p class="subtitle">Configure real-time watching, Windows startup, tray behavior, and appearance</p>
+          </div>
+        </header>
+
+        <div class="card settings-card">
+          <h3>Automation &amp; System Tray</h3>
+          <div class="setting-row">
+            <div>
+              <strong>Real-Time Auto-Watch</strong>
+              <p class="setting-desc">Automatically organize new files as soon as downloads finish.</p>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="set-auto-watch" />
+              <span class="slider"></span>
+            </label>
+          </div>
+          <div class="setting-row">
+            <div>
+              <strong>Watch Debounce Delay</strong>
+              <p class="setting-desc">Wait after filesystem activity settles before moving (<span id="debounce-label">2.5s</span>).</p>
+            </div>
+            <input type="range" id="set-debounce" min="1000" max="10000" step="500" value="2500" />
+          </div>
+          <div class="setting-row">
+            <div>
+              <strong>Minimize to System Tray on Close</strong>
+              <p class="setting-desc">Keep Auto-Watch running silently in the background when closing the window.</p>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="set-minimize-tray" />
+              <span class="slider"></span>
+            </label>
+          </div>
+        </div>
+
+        <div class="card settings-card">
+          <h3>Windows Startup</h3>
+          <div class="setting-row">
+            <div>
+              <strong>Run on Windows Startup</strong>
+              <p class="setting-desc">Synced directly with <code>HKCU\...\Run</code> with properly quoted launch flags.</p>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="set-run-startup" />
+              <span class="slider"></span>
+            </label>
+          </div>
+          <div class="setting-row">
+            <div>
+              <strong>Startup Mode</strong>
+              <p class="setting-desc">Choose whether startup launches silently in the tray or organizes once and exits.</p>
+            </div>
+            <select id="set-startup-mode" class="select-input">
+              <option value="tray">Start minimized in System Tray (--background)</option>
+              <option value="silent">Organize once silently &amp; exit (--silent)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="card settings-card">
+          <h3>Appearance</h3>
+          <div class="setting-row">
+            <div>
+              <strong>Theme</strong>
+              <p class="setting-desc">Match your Windows system theme or pick Light / Dark mode.</p>
+            </div>
+            <div class="segmented" id="theme-segmented">
+              <button data-theme-opt="system">System</button>
+              <button data-theme-opt="light">Light</button>
+              <button data-theme-opt="dark">Dark</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Add / Edit Category Modal -->
+  <div class="modal-backdrop hidden" id="category-modal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="modal-title">Add Category</h3>
+        <button class="btn-close-modal" id="btn-modal-close">&times;</button>
+      </div>
+      <div class="modal-body">
+        <label class="field">
+          <span>Category Name (Folder Name)</span>
+          <input type="text" id="modal-cat-name" placeholder="e.g. 3D Models" />
+        </label>
+        <label class="field">
+          <span>Accent Color</span>
+          <div class="color-row">
+            <input type="color" id="modal-cat-color" value="#215E61" />
+            <span id="modal-cat-color-hex">#215E61</span>
+          </div>
+        </label>
+        <label class="field">
+          <span>File Extensions (comma-separated)</span>
+          <input type="text" id="modal-cat-exts" placeholder=".stl, .obj, .fbx, .blend" />
+        </label>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-ghost" id="btn-modal-cancel">Cancel</button>
+        <button class="btn btn-primary" id="btn-modal-save">Save Category</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div class="toast-stack" id="toast-stack"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>

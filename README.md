@@ -1,58 +1,43 @@
-# 📂 Downloads Organizer
+# Downloads Organizer v2
 
-A lightweight, modern Windows GUI application built with **Python** and **PySide6** that automatically organizes your `Downloads` directory into clean, categorized subfolders.
+Two complete, upgraded editions of **Downloads Organizer** — fixing all bugs from v1 and adding a redesigned modern UI, Dry-Run Preview, One-Click Undo History, Customizable Rules, Real-Time Auto-Watch, Windows System Tray, and Light/Dark themes:
 
----
-
-## 🎨 Features & Color Theme
-- **Color Palette**: Custom theme utilizing `#F4F2F2` (Background), `#1D2128` (Dark Accent), `#215E61` (Teal), and `#FF9E20` (Orange).
-- **Automatic Organization**: Sorts files into categories:
-  - ⚙ **Apps & Installers**: `.exe`, `.msi`, `.bat`, `.cmd`, `.ps1`, `.apk`
-  - 🖼 **Images**: `.jpg`, `.jpeg`, `.png`, `.gif`, `.webp`, `.svg`, `.ico`, `.bmp`, `.tiff`, `.psd`, `.ai`
-  - 🎬 **Videos & Media**: `.mp4`, `.mkv`, `.mov`, `.avi`, `.wmv`, `.flv`, `.webm`, `.mp3`, `.wav`, `.flac`, `.aac`, `.m4a`
-  - 📄 **Documents**: `.pdf`, `.docx`, `.doc`, `.xlsx`, `.xls`, `.pptx`, `.ppt`, `.txt`, `.csv`, `.md`, `.epub`
-  - 📦 **Zips & Archives**: `.zip`, `.rar`, `.7z`, `.tar`, `.gz`, `.iso`, `.bz2`
-  - 📁 **Folders**: Moves unorganized folders into a dedicated `Folders/` directory
-  - 📎 **Other**: Any unmatched extension
-- **File Conflict Resolution**: Automatically appends incremental numbers (e.g. `file_(1).pdf`) to prevent overwrites.
-- **Safety Checks**: Skips locked/in-use files and protects application binary/scripts from being moved.
-- **Windows Startup**: Optional toggle to launch automatically on Windows boot.
+1. **`rust-tauri/`** — **Flagship Rust + Tauri v2 Rewrite** (zero Node.js required; pure Rust backend + vanilla HTML/CSS/JS UI served via Windows WebView2; tiny native `.exe` & minimal background RAM).
+2. **`python-pyside6/`** — **Refactored & Modernized Python + PySide6-Essentials Edition** (modular `core/` + `ui/`, fixed Qt `Property` toggle animation, fixed startup registry, safe file handling, Undo, Preview, Watcher, and `--onedir` build).
 
 ---
 
-## 🚀 Getting Started
+## Quick Start: Rust + Tauri v2 (`rust-tauri/`)
 
-### Prerequisites
-- Python 3.10+
+No Node.js or npm is needed — just Rust (`cargo`):
 
-### Installation & Run
+```powershell
+cd rust-tauri\src-tauri
 
-```bash
-# Clone the repository
-git clone https://github.com/Rifvik/downloads-organizer.git
-cd downloads-organizer
+# Run unit tests
+cargo test
 
-# Install dependencies
+# Run in debug mode
+cargo run
+
+# Build optimized standalone Windows executable
+cargo build --release
+```
+
+The standalone native executable is created at:
+`rust-tauri\src-tauri\target\release\downloads-organizer.exe`
+
+---
+
+## Quick Start: Python + PySide6 (`python-pyside6/`)
+
+```powershell
+cd python-pyside6
 pip install -r requirements.txt
-
-# Run the app
 python organizer.py
 ```
 
-### Building Standalone `.exe`
-
-Run the included build script:
+To package into a fast-launching Windows folder distribution with custom icon:
 ```cmd
 build.bat
 ```
-
-Or run PyInstaller manually:
-```cmd
-pyinstaller --onefile --windowed --name "DownloadsOrganizer" --clean --noconfirm organizer.py
-```
-The compiled executable will be saved in `dist/DownloadsOrganizer.exe`.
-
----
-
-## 📜 License
-MIT License

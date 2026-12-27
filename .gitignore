@@ -1,3 +1,9 @@
+# Rust / Tauri
+target/
+rust-tauri/src-tauri/target/
+rust-tauri/src-tauri/gen/
+*.pdb
+
 # Python / PyInstaller
 __pycache__/
 *.pyc
@@ -8,5 +14,7 @@ dist/
 venv/
 .venv/
 
-# App config
+# App config & history
 .downloads_organizer_config.json
+config.json
+history.json
