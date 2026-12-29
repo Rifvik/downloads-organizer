@@ -1,0 +1,2 @@
+# Keep legacy Python + PySide6 v1 source visible without skewing GitHub primary language away from Rust v2
+python-pyside6/** linguist-vendored
